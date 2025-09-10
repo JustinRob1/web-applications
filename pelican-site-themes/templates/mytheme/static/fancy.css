@@ -1,0 +1,153 @@
+/* From Chatgpt, "How do I apply the flexbox layout to my page?" 2024-10-07 */
+html,
+body {
+    margin: 4;
+    padding: 4;
+    font-family: 'Arial', sans-serif; 
+    line-height: 1.6;
+    /* From Chatgpt, "How do I add a gradient background to my page?", 2024-10-07 */    
+    background: linear-gradient(135deg, #f06, #4a90e2);
+    color: #ffffff; 
+    position: relative;
+}
+
+/* From "https://developer.mozilla.org/en-US/docs/Web/CSS/text-shadow", 2024-10-07 */
+/* From "https://developer.mozilla.org/en-US/docs/Web/CSS/text-transform", 2024-10-07 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin: 1em 0; 
+    font-weight: bold; 
+    padding: 0.5em 1em; 
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+a {
+    font-family: 'Roboto', sans-serif; 
+    font-weight: bold; 
+    color: #FFD700; 
+    padding: 0.25em 0.5em; 
+    border-radius: 0.25em; 
+    transition: color 0.3s ease, background-color 0.3s ease; 
+}
+
+/* From Chatgpt, "How can I add a hover transition to my links?" 2024-10-07 */
+a:hover {
+    color: #FFFAF0; 
+    background-color: rgba(0, 0, 0, 0.1); 
+    text-decoration: underline; 
+}
+ 
+/* From Chatgpt, "How can I increase the space between paragraphs and center it?" 2024-10-07 */
+p {
+    margin: 2em auto; 
+    padding: 0; 
+    line-height: 1.2; 
+    max-width: 600px; 
+    text-align: justify; 
+    text-indent: 1em;
+}
+
+div {
+    padding: 1em;
+    display: flex; 
+    flex-direction: column; 
+    width: 100%; 
+}
+
+strong {
+    font-weight: bold;
+    font-size: 2em;
+}
+
+i {
+    font-style: italic;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+span {
+    font-weight: normal; 
+}
+
+/* From Chatgpt, "How can I style my nav elements to look modern and are horizontally aligned?" 2024-10-07 */
+nav {
+    padding: 1em; 
+}
+
+nav ul {
+    display: flex; 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+}
+ 
+nav ul li {
+    margin-right: 1em;
+}
+
+nav a {
+    padding: 0.5em 1em; 
+    border-radius: 0.5em; 
+}
+ 
+table {
+    width: 100%; 
+    margin: 1em 0; 
+    display: flex; 
+    flex-direction: column; 
+}
+
+/* From Chatgpt, "How can I make my buttons look modern? Round the corners and add a shadow." 2024-10-07 */
+button {
+    background-color: #900; 
+    color: #ffffff;
+    padding: 0.5em 1.5em; 
+    border: none; 
+    font-size: 1em; 
+    border-radius: 0.5em; 
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+    margin: 0.5em; 
+    cursor: pointer; 
+    transition: background-color 0.3s, transform 0.2s; 
+}
+
+/* From Chatgpt, "How can I add a hover animation to my button?" 2024-10-07 */
+button:hover {
+    background-color: #b00;
+    transform: translateY(-2px); 
+}
+
+/* From Chatgpt, "How can I add a hover animation to my button?" 2024-10-07 */
+button:active {
+    transform: translateY(0); 
+}
+
+/* Extra small devices (phones, 600px and down) */
+@media only screen and (max-width: 600px) {
+
+}
+
+/* Small devices (portrait tablets and large phones, 600px and up) */
+@media only screen and (min-width: 600px) {
+  
+}
+
+/* Medium devices (landscape tablets, 768px and up) */
+@media only screen and (min-width: 768px) {
+ 
+}
+
+/* Large devices (laptops/desktops, 992px and up) */
+@media only screen and (min-width: 992px) {
+  
+}
+
+/* Extra large devices (large laptops and desktops, 1200px and up) */
+@media only screen and (min-width: 1200px) {
+  
+}

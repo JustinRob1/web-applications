@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Lab</title>
+    <style>
+        /* From Chatgpt, "How can I use CSS to make each section look distinct?", 2024-10-14 */
+        /* From Chatgpt, "How you add some simple CSS styling to my html elements?", 2024-10-15 */
+        body {
+            font-family: Arial, sans-serif;
+            /* Flex layout to center content vertically and horizontally */
+            display: flex;
+            /* Stack sections vertically */
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+            background-color: #eef2f3; 
+        }
+
+        h1 {
+            margin-top: 20px;
+            color: #333; 
+        }
+
+        section {
+            border: 1px solid #ccc;
+            /* Rounded corners */
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px;
+            width: 80%;
+            max-width: 600px;
+            text-align: center;
+            background-color: #f9f9f9;
+            /* Adds a box shadow with blur raidus and rbga color */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); 
+        }
+
+        h2 {
+            color: #007BFF; 
+            margin-bottom: 15px;
+        }
+
+        label {
+            /* Label takes up entire width so they are not stacked on top of each other */
+            display: block; 
+            margin: 10px 0 5px; 
+            font-weight: bold; 
+        }
+
+        /* Styles the input fields of the given types */
+        input[type="number"],
+        input[type="datetime-local"] {
+            padding: 10px; 
+            margin-bottom: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+        }
+
+        button {
+            padding: 10px 15px; 
+            margin-top: 10px; 
+            border: none; 
+            border-radius: 5px; 
+            background-color: #007BFF; 
+            color: white; 
+            cursor: pointer; 
+            /* Smoothly transition to the new disabled background color rather than instantly changing */
+            transition: background-color 0.3s;
+        }
+
+        /* Change color of button on hover */
+        button:hover {
+            background-color: #0056b3; 
+        }
+
+        /* From Chatgpt, "It is not obvious when the buttons are disabled, how can I fix it?", 2024-10-15 */
+        button:disabled {
+            background-color: #ccc; 
+            cursor: not-allowed; 
+        }
+
+        /* The time displayed for each section */
+        .clock-time, .timer-time, .stopwatch-time, .countdown-time {
+            font-size: 2em;
+            margin-top: 10px;
+            color: #333; 
+        }
+
+    </style>
+    <script>
+        'use strict';
+        function main() {
+            const ticker = Ticker.getInstance();
+            const clock = new Clock();
+            const timer = new Timer();
+            const stopwatch = new Stopwatch();
+            const countdown = new Countdown();
+            ticker.tick();
+        }
+
+        class Ticker {
+            // From "https://www.patterns.dev/vanilla/singleton-pattern/", 2024-10-14
+            constructor() {
+                if (Ticker.instance) {
+                    throw new Error('You can only create one instance');
+                }
+                this.observers = [];
+                this.ticking = false;
+                Ticker.instance = this;
+            }
+
+            // Following the singleton pattern, creates a single instance of the class
+            // if it does not exist, otherwise returns the existing instance
+            // Needed since new Ticker() will throw an error if called more than once
+            // Used in observer classes so each observer has the same ticker instance for consistency
+            static getInstance() {
+                if (!Ticker.instance) {
+                    new Ticker();
+                }
+                return Ticker.instance;
+            }
+
+            // Next two methods from "https://www.patterns.dev/vanilla/singleton-pattern/", 2024-10-14
+            addObserver(observer) {
+                this.observers.push(observer);
+            }
+
+            // Calls the update method of all observers so they can update their state every second
+            notify() {
+                this.observers.forEach(observer => observer.update());
+            }
+
+            // From Chatgpt, "How can I ensure there is only one timeout running at a time?", 2024-10-14
+            tick() {
+                // Prevents a timeout from being set if one is already running
+                if (this.ticking) {
+                    return;
+                }
+
+                // Begin the timeout, prevents any other calls to tick() until the timeout is complete
+                this.ticking = true;
+
+                // Anonymous function that begins the timeout and notifies observers
+                // tick() and toc() methods continue to call each other in a loop every second
+                const toc = () => {
+                    this.notify();
+                    // From "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout", 2024-10-14
+                    // Executes tick() again after 1 second
+                    setTimeout(() => {
+                        // Allows tick() to be called again so a new timeout can be set
+                        this.ticking = false;
+                        this.tick();
+                    }, 1000);
+                };
+
+                // Initial call to toc() to start the timeout and notify observers
+                toc();
+            }
+        }
+
+        class Clock {
+            constructor() {
+                this.time = new Date();
+                // Gets the single instance of the Ticker class
+                this.ticker = Ticker.getInstance();
+                // From "https://eclass.srv.ualberta.ca/mod/forum/discuss.php?d=2579023", 2024-10-14
+                this.ticker.addObserver(this);
+                // Need to update the time displayed on the page every second
+                // From "https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById", 2024-10-14
+                this.displayTime = document.getElementById('clock-time');
+            }
+
+            // When the ticker calls notify() every second, the clock class updates its time
+            update() {
+                // From "https://www.w3schools.com/js/tryit.asp?filename=tryjs_timing_clock", 2024-10-14
+                // I wanted to use a 24-hour clock to remove any ambiguity with AM/PM
+                this.time = new Date();
+                let h = this.time.getHours();
+                let m = this.time.getMinutes();
+                let s = this.time.getSeconds();
+                m = this.checkTime(m);
+                s = this.checkTime(s);
+                h = this.checkTime(h);
+                // Access the innerHTML content and updates it with the new time
+                this.displayTime.innerHTML = h + ":" + m + ":" + s;
+            }
+
+            // Adds a leading zero to the time if it is less than 10
+            checkTime(i) {
+                if (i < 10) {
+                    i = "0" + i;
+                }
+                return i;
+            }
+        }
+
+        // Standard timer class that displays remaining time in hours, minutes and seconds
+        // I allow the user to input minutes and seconds greater than 59 to allow the timer to run for hours
+        // otherwise the timer would be limited to 59 minutes and 59 seconds
+        class Timer {
+            constructor() {
+                this.time = 0;
+                this.ticker = Ticker.getInstance();
+                this.ticker.addObserver(this);
+                this.running = false;
+                this.remainingTime = 0;
+
+                // Track whether the user has changed the timer input values
+                this.lastMinutes = 0;
+                this.lastSeconds = 0;
+
+                // Needed to access the element values on the page
+                this.minutes = document.getElementById('timer-minutes');
+                this.seconds = document.getElementById('timer-seconds');
+                this.checkbox = document.getElementById('timer-checkbox');
+                this.timerMsg = document.getElementById('timer-msg');
+                this.displayTime = document.getElementById('timer-time');
+
+                // Uncheck box when page is loaded
+                this.checkbox.checked = false;
+
+                // From Microsoft, Copilot, "How can I apply an event listener to my checkbox?", 2024-10-15
+                // When a change event occurs on the checkbox (checkbox is checked or unchecked), the toggle method is called
+                // Arrow function ensures the correct context of 'this' is used
+                this.checkbox.addEventListener('change', () => this.toggle());
+            }
+
+            // When the checkbox value changes, this method either starts or stops the timer depending on checked value
+            toggle() {
+                // From "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/checkbox", 2024-10-15
+                if (this.checkbox.checked) {
+                    this.start();
+                } else {
+                    this.stop();
+                }
+            }
+
+            // Resume the timer, update the time and variables
+            start() {
+                // We can only start the timer if it is not already running
+                if (!this.running) {
+                    // Default values to 0 if the user enters nothing or a non positive number
+                    // From "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt", 2024-10-15
+                    const minutes = parseInt(this.minutes.value) || 0;
+                    const seconds = parseInt(this.seconds.value) || 0;
+                    const lastMinutes = parseInt(this.lastMinutes) || 0;
+                    const lastSeconds = parseInt(this.lastSeconds) || 0;
+                    // From Chatgpt, "How can I restart the timer if the user changes the input time?", 2024-10-15
+                    // Restart the timer if the user changes the input time, otherwise continue from where it left off
+                    if ((minutes !== lastMinutes) || (seconds !== lastSeconds)) {
+                        this.remainingTime = minutes * 60 + seconds;
+                    } else {
+                        this.remainingTime = this.remainingTime || minutes * 60 + seconds;
+                    }
+                    // Need to update previous values to check the next time the user starts the timer
+                    this.lastMinutes = minutes;
+                    this.lastSeconds = seconds;
+                    this.running = true;
+                    // From Microsoft, Copilot, "How can I hide the message when the timer is running?", 2024-10-15
+                    this.timerMsg.style.display = 'none';
+                    // From "https://www.w3schools.com/jsref/prop_select_disabled.asp", 2024-10-15
+                    this.minutes.disabled = true;
+                    this.seconds.disabled = true;
+                }
+            }
+
+            // Stop the timer, update the time and variables
+            stop() {
+                this.running = false;
+                // From Microsoft, Copilot, "How can I display a message when the timer is stopped?", 2024-10-15
+                this.timerMsg.textContent = 'Timer stopped';
+                this.timerMsg.style.display = 'block';
+                // From "https://www.w3schools.com/jsref/prop_select_disabled.asp", 2024-10-15
+                this.minutes.disabled = false;
+                this.seconds.disabled = false;
+            }
+
+            // When the ticker calls notify() every second, the timer class will run this update method
+            update() {
+                // Only update the timer if it is running
+                if (this.running) {
+                    // Time is still remaining on the timer, count down by 1 second and update elements
+                    if (this.remainingTime > 0) {
+                        this.remainingTime--;
+                        // this.remainingTime is in whole seconds, need to convert to hours, minutes and seconds
+                        // From Chatgpt, "How do I properly convert seconds to hours, minutes, and seconds?", 2024-10-15
+                        let h = Math.floor(this.remainingTime / 3600);
+                        let m = Math.floor(this.remainingTime % 3600 / 60);
+                        let s = this.remainingTime % 60;
+                        h = this.checkTime(h);
+                        m = this.checkTime(m);
+                        s = this.checkTime(s);
+                        this.displayTime.innerHTML = h + ":" + m + ":" + s;
+                    // Timer has reached 0, stop the timer and update elements 
+                    } else {
+                        this.running = false;
+                        // From Microsoft, Copilot, "How can I display a message when the timer ends?", 2024-10-15
+                        this.timerMsg.textContent = "Time's Up!";
+                        this.timerMsg.style.display = 'block';
+                        this.checkbox.checked = false;
+                        this.minutes.disabled = false;
+                        this.seconds.disabled = false;
+                    }
+                }
+            }
+
+            // Adds a leading zero to the time if it is less than 10
+            checkTime(i) {
+                if (i < 10) {
+                    i = "0" + i;
+                }
+                return i;
+            }
+        }
+
+        // Stopwatch class is similar to the timer class except it is counting up instead of down
+        class Stopwatch {
+            constructor() {
+                // startTime tracks the time since the stopwatch was started
+                this.startTime = 0;
+                // elapsedTime tracks the time the stopwatch has been running
+                this.elapsedTime = 0;
+                this.ticker = Ticker.getInstance();
+                this.ticker.addObserver(this);
+                this.running = false;
+                this.displayTime = document.getElementById('stopwatch-time');
+
+                // Accessing the buttons and display element
+                this.startButton = document.getElementById('stopwatch-start');
+                this.stopButton = document.getElementById('stopwatch-stop');
+                this.resetButton = document.getElementById('stopwatch-reset');
+
+                // When a button is clicked, the associated method is called
+                // Arrow function ensures the correct context of 'this' is used
+                this.startButton.addEventListener('click', () => this.start());
+                this.stopButton.addEventListener('click', () => this.stop());
+                this.resetButton.addEventListener('click', () => this.reset());
+            }
+
+            // Resume the stopwatch, update the time
+            start() {
+                // We can only start the stopwatch if it is not already running
+                if (!this.running) {
+                    this.running = true;
+                    // Must account for the time that has already passed when the stopwatch is stopped
+                    this.startTime = Date.now() - this.elapsedTime;
+                    this.startButton.disabled = true;
+                    this.stopButton.disabled = false;
+                }
+            }
+
+            // Stop the stopwatch, update the time and variables
+            stop() {
+                // We can only stop the stopwatch if it is running
+                if (this.running) {
+                    this.running = false;
+                    // Get the amount of time that has passed since the stopwatch was started
+                    // Allows the stopwatch to continue from where it left off when it is started again
+                    this.elapsedTime = Date.now() - this.startTime;
+                    this.startButton.disabled = false;
+                    this.stopButton.disabled = true;
+                }
+            }
+
+            // Resets the entire stopwatch to 0
+            // The stopwatch doesn't continue running after a reset
+            reset() {
+                this.running = false;
+                this.elapsedTime = 0; 
+                this.startTime = 0;
+                this.displayTime.innerHTML = "00:00:00.000"; 
+                this.startButton.disabled = false;
+                this.stopButton.disabled = false;
+            }
+
+            // When the ticker calls notify() every second, the stopwatch class will run this update method
+            update() {
+                // Only update the stopwatch if it is running
+                if (this.running) {
+                    // The time displayed is the current time minus the start time
+                    // elapsed is the time since the stopwatch was started in milliseconds
+                    // From "https://eclass.srv.ualberta.ca/mod/forum/discuss.php?d=2581829#p6640239", 2024-10-15
+                    // "Subtract the time the stopwatch was started from the current time and display the difference once per second."
+                    const now = Date.now();
+                    const elapsed = now - this.startTime;
+                    this.displayTime.innerHTML = this.formatTime(elapsed);
+                }
+            }
+
+            // From Chatgpt, "How do I properly convert milliseconds to hours, minutes, seconds, and milliseconds?", 2024-10-15
+            formatTime(ms) {
+                // Convert total ms to hours, minutes, seconds, and ms
+                let h = Math.floor(ms / 3600000);
+                let m = Math.floor((ms % 3600000) / 60000);
+                let s = Math.floor((ms % 60000) / 1000);
+                let milliseconds = Math.floor(ms % 1000);
+
+                // Add leading zeros to single digit numbers
+                h = this.checkTime(h);
+                m = this.checkTime(m);
+                s = this.checkTime(s);
+                milliseconds = this.checkMs(milliseconds);
+
+                return `${h}:${m}:${s}.${milliseconds}`;
+            }
+
+            // Adds a leading zero to the time if it is less than 10
+            checkTime(i) {
+                return i < 10 ? "0" + i : i;
+            }
+
+            // Need to add an extra zero if the milliseconds are less than 10
+            // From Chatgpt, "How do I properly convert milliseconds to hours, minutes, seconds, and milliseconds?"
+            checkMs(i) {
+                if (i < 10) {
+                    return "00" + i;
+                } else if (i < 100) {
+                    return "0" + i;
+                }
+                return i;
+            }
+        }
+
+        // With help from "https://www.w3schools.com/howto/howto_js_countdown.asp", 2024-10-15
+        class Countdown {
+            constructor() {
+                this.ticker = Ticker.getInstance();
+                this.ticker.addObserver(this);
+
+                // Need to access the elements on the page
+                this.displayTime = document.getElementById('countdown-time');
+                this.dateTimeInput = document.getElementById('countdown-date-time');
+                this.countdownMsg = document.getElementById('countdown-msg');
+
+                // It wasn't specified in the requirements if we could add a 'start' button to the countdown
+                // But I couldn't figure out how to start the countdown without one or without using setInterval()
+                this.startButton = document.getElementById('start-countdown');
+
+                // Need to track the date and time when the countdown will end
+                // From Chatgpt, "How can I store the target date and time for the countdown?", 2024-10-15
+                this.targetDate = null;
+
+                // When the start button is clicked, the startCountdown method is called
+                // Arrow function ensures the correct context of 'this' is used
+                this.startButton.addEventListener('click', () => this.startCountdown());
+            }
+
+            // When the button is click, we get the date and time from the input field
+            // and targetDate is set to the selected date and time in the Date format
+            startCountdown() {
+                // From "https://www.w3schools.com/jsref/prop_text_value.asp", 2024-10-15
+                const dateTime = this.dateTimeInput.value;
+                if (dateTime) {
+                    this.targetDate = new Date(dateTime);
+                } 
+                // If any date or time field is missing, nothing happens
+                // If the user selects an invalid date or time, the countdown will not start or won't change
+            }
+
+            // When the ticker calls notify() every second, the countdown class updates its time
+            update() {
+                // Only update the countdown if a target date has been set (e.g. the user has clicked the start button)
+                if (this.targetDate) {
+                    // Get the current time and calculate the difference between the target date and the current time
+                    // Diff is the time difference in milliseconds
+                    const now = new Date();
+                    const diff = this.targetDate - now;
+
+                    // Target date is in the future, countdown is still running
+                    // From Chatgpt, "How can I determine if the countdown is over?", 2024-10-15
+                    if (diff > 0) {
+                        // Calculate the remaining time in years, months, days, hours, minutes, and seconds
+                        // Since the target date is in the future, calculate the difference between the target date and the current time
+                        const remainingTime = this.calculateDiff(now, this.targetDate);
+                        // From Chatgpt, "How can I display the remaining time in the format 
+                        // "0 years 0 months 9 days 21 hours 24 minutes 32 seconds remaining"?", 2024-10-15
+                        this.displayTime.textContent = `${remainingTime.years} years ${remainingTime.months} months ${remainingTime.days} days ${remainingTime.hours} hours ${remainingTime.minutes} minutes ${remainingTime.seconds} seconds remaining`;
+                        this.countdownMsg.style.display = 'none';
+                    // Target date is in the past, countdown is over
+                    } else {
+                        // From Chatgpt, "How can I display the remaining time in the format 
+                        // "0 years 0 months 9 days 21 hours 24 minutes 32 seconds ago"?", 2024-10-15
+                        // Since target date is in the past, calculate the difference between the current time and the target date
+                        const elapsedTime = this.calculateDiff(this.targetDate, now);
+                        this.displayTime.textContent = `${elapsedTime.years} years ${elapsedTime.months} months ${elapsedTime.days} days ${elapsedTime.hours} hours ${elapsedTime.minutes} minutes ${elapsedTime.seconds} seconds ago`;
+
+                        // Show the message that the countdown is over
+                        // From Chatgpt, "How can I display a message when the countdown is over?", 2024-10-15
+                        this.countdownMsg.textContent = "Countdown Over!";
+                        this.countdownMsg.style.display = 'block';
+                    }
+                }
+                // If the target date has not been set, nothing happens
+            }
+
+            // From Chatgpt, "How can I calculate the difference between two dates?", 2024-10-15
+            // From Microsoft, Copilot "How can account for 28/29/30/31 day months and leap years?", 2024-10-15
+            calculateDiff(startDate, endDate) {
+                // From "https://eclass.srv.ualberta.ca/mod/forum/discuss.php?d=2582571", 2024-10-15
+                // From "https://eclass.srv.ualberta.ca/mod/forum/discuss.php?d=2582481", 2024-10-15
+
+                // From "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date", 2024-10-15
+                // 'diff' in milliseconds doesn't account for months and years 
+                // However, the data objects allow us to calculate the precise differences for each unit of time
+                // If the differences are positive, then we don't need to borrow from the next unit of time
+                let years = endDate.getFullYear() - startDate.getFullYear();
+                let months = endDate.getMonth() - startDate.getMonth();
+                let days = endDate.getDate() - startDate.getDate();
+                let hours = endDate.getHours() - startDate.getHours();
+                let minutes = endDate.getMinutes() - startDate.getMinutes();
+                let seconds = endDate.getSeconds() - startDate.getSeconds();
+
+                // Need to borrow one minute and increase the seconds by 60
+                if (seconds < 0) {
+                    seconds += 60;
+                    minutes--;
+                }
+
+                // Need to borrow one hour and increase the minutes by 60
+                if (minutes < 0) {
+                    minutes += 60;
+                    hours--;
+                }
+
+                // Need to borrow one day and increase the hours by 24
+                if (hours < 0) {
+                    hours += 24;
+                    days--;
+                }
+
+                // Borrow one month and increase the days by the number of days in the previous month
+                if (days < 0) {
+                    // Create a new date object which sets the day to 0, which is the last day of the month
+                    // As a result, we get the number of days for that month (28, 29, 30, or 31)
+                    const previousMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0);
+                    // Add the number of days in the previous month to the days
+                    days += previousMonth.getDate();
+                    months--;
+                }
+
+                // Borrow one year and increase the months by 12
+                if (months < 0) {
+                    months += 12;
+                    years--;
+                }
+
+                // Return the dictionary with the correct differences for each unit of time
+                return {
+                    years: years,
+                    months: months,
+                    days: days,
+                    hours: hours,
+                    minutes: minutes,
+                    seconds: seconds
+                };
+            }
+        }
+
+        window.addEventListener('load', main);
+    </script>
+  </head>
+  <body>
+    <h1>JavaScript Lab</h1>
+
+    <section id="clock">
+        <h2>Clock</h2>
+        <p class="clock-time" id="clock-time">00:00:00</p>
+    </section>
+
+    <section id="timer">
+        <h2>Timer</h2>
+        <p class="timer-time" id="timer-time">00:00:00</p>
+        <!-- From "https://www.w3schools.com/tags/att_input_type_number.asp", 2024-10-15 -->
+        <p id="timer-msg"></p>
+        <label for="timer-minutes">Minutes:</label>
+        <input type="number" id="timer-minutes" min="0">
+        <label for="timer-seconds">Seconds:</label>
+        <input type="number" id="timer-seconds" min="0">
+        <label for="timer-checkbox">Start Timer</label>
+        <input type="checkbox" id="timer-checkbox">
+    </section>
+
+    <section id="stopwatch">
+        <h2>Stopwatch</h2>
+        <p class="stopwatch-time" id="stopwatch-time">00:00:00.000</p>
+        <button id="stopwatch-start">Start</button>
+        <button id="stopwatch-stop">Stop</button>
+        <button id="stopwatch-reset">Reset</button>
+    </section>
+
+    <section id="countdown">
+        <h2>Countdown</h2>
+        <p id="countdown-msg"></p>
+        <p class="countdown-time" id="countdown-time">0 years 0 months 0 days 0 hours 0 minutes 0 seconds remaining</p>
+        <!-- From "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local", 2024-10-15 -->
+        <label for="countdown-date-time">Select a date and time:</label>
+        <input type="datetime-local" id="countdown-date-time">
+        <button id="start-countdown">Start Countdown</button>
+    </section>
+  </body>
+</html>

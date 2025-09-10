@@ -1,0 +1,37 @@
+{% load static %}
+
+<h1>{{ question.question_text }}</h1>
+
+<ul>
+{% for choice in question.multiplechoiceoption_set.all %}
+    <li>{{ choice.choice_text }} -- {{ choice.votes }} vote{{ choice.votes|pluralize }}</li>
+{% endfor %}
+</ul>
+
+<a href="{% url 'polls:detail' question.id %}">Vote again?</a>
+
+<div style="border: 1px solid #000; margin: 20px 0 0 0; padding: 0 0 10px 10px;">
+    <h3>Add Comment</h3>
+    <form method="POST" action="{% url 'polls:add_comment' question.id %}">
+        <label style="font-weight: bold;">Username</label><br>
+        <input name="username" type="text" maxlength="32" />
+        <br /><br />
+        <label style="font-weight: bold;">Message</label><br>
+        <textarea name="content" style="min-width: 400px; max-width: 400px;"></textarea><br><br>
+        <input type="submit" />
+        {% csrf_token %}
+    </form>
+</div>
+
+<h2>Comments</h2>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+    {% for comment in question.comment_set.all %}
+        <div style="border: 1px solid #000; padding: 0 0 20px 10px;">
+            <h3>{{ comment.username }} - {{ comment.created_at|date:'Y/m/d H:i' }}</h3>
+            <hr />
+            <div class="content">{{ comment.content }}</div>
+        </div>
+    {% endfor %}
+</div>
+
+<script src="{% static 'markdown-renderer.min.js' %}"></script> <!-- Load bundled JS -->

@@ -1,0 +1,142 @@
+html,
+body {
+  margin: 2px;
+  border: 2px solid #ff00ff;
+  padding: 2px;
+  font-size: 110%;
+  /* From Microsoft, Copilot, "How do I set my website background to an image?" 2024-10-05 */
+  background: url("https://art.teleportacia.org/observation/vernacular/stars/starry.gif")
+    center center fixed;
+  background-size: cover;
+  color: #ffffff;
+  font-family: "Comic Sans MS";
+}
+
+/* From Chatgpt, "How can I make my headers stand out? I am looking for a 90s style." 2024-10-05 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Impact", sans-serif;
+  color: #ff00ff;
+  background-color: #00ffff;
+  padding: 10px;
+  border: 2px solid #ff9900;
+  text-shadow: 2px 2px 0px #000000, 4px 4px 0px #ff00ff;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: inline-block;
+}
+
+td a {
+  font-style: bold;
+  color: #00bfff;
+  font-size: 3 em;
+}
+
+/* From Chatgpt, "How can I style my buttons to be big and blocky?" 2024-10-05 */
+button {
+  background-color: #ff00ff;
+  color: #000000;
+  padding: 10px 20px;
+  border: none;
+  font-size: 16px;
+  font-family: "Comic Sans MS", cursive;
+  display: flex:
+  flex-direction: column;
+}
+
+/* From "https://www.w3schools.com/css/css_border.asp" 2024-10-05 */
+p {
+  border-bottom: 6px double #ff00ff;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+/* Gif from "https://giphy.com/stickers/skeleton-worm-the-fGU6uVQCqfxNwpUYJE", 2024-10-05 */
+div {
+  background: url("giphy.gif");
+}
+
+strong {
+  font-size: 4em;
+  font-family: Impact, sans-serif;
+  color: #4ceb34;
+}
+
+i {
+  color: #ff4500;
+  font-style: italic;
+  font-weight: bold;
+  font-family: Andale Mono, monospace;
+}
+
+span {
+  color: #c034eb;
+}
+
+/* From Chatgpt, "How can I style my table to make it stand out." 2024-10-07 */
+table {
+  border: 4px solid #ff00ff;
+  background-color: #000000;
+  color: #00ff00;
+  width: 60%;
+  text-align: center;
+  padding: 10px;
+  box-shadow: 10px 10px 0px #ff4500;
+}
+
+td {
+  border: 2px dashed #00ffff;
+}
+
+/* From Chatgpt, "How can I add a special effect to my page?" 2024-10-07 */
+td a:hover {
+  color: #ff00ff;
+  text-shadow: 2px 2px 5px #ffff00;
+}
+
+/* From Chatgpt, "How can I style my nav elements to match the rest of the page?" 2024-10-07 */
+nav {
+  background-color: rgba(0, 255, 255, 0.8);
+  padding: 10px; 
+  border: 2px solid #ff00ff; 
+  text-align: center; 
+}
+
+nav a {
+  color: #ff00ff; 
+  font-size: 1.5em; 
+  text-decoration: none;
+  margin: 0 15px; 
+  padding: 10px; 
+  border: 2px solid transparent; 
+}
+
+/* Extra small devices (phones, 600px and down) */
+@media only screen and (max-width: 600px) {
+    
+}
+
+/* Small devices (portrait tablets and large phones, 600px and up) */
+@media only screen and (min-width: 600px) {
+     
+}
+
+/* Medium devices (landscape tablets, 768px and up) */
+@media only screen and (min-width: 768px) {
+     
+}
+
+/* Large devices (laptops/desktops, 992px and up) */
+@media only screen and (min-width: 992px) {
+     
+}
+
+/* Extra large devices (large laptops and desktops, 1200px and up) */
+@media only screen and (min-width: 1200px) {
+     
+}
